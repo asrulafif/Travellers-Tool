@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solo Travel Companion</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(to bottom, #eff6ff, #ffffff);
+            min-height: 100vh;
+        }
+
+        nav {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1e40af;
+        }
+
+        .current-location {
+            font-size: 0.9rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: 2rem auto;
+            background: white;
+            border-radius: 0.75rem;
+            padding: 0.5rem;
+            display: flex;
+            gap: 0.5rem;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            background: #f3f4f6;
+            font-size: 1rem;
+        }
+
+        .search-input:focus {
+            outline: none;
+            background: #e5e7eb;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .tool-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .tool-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: #1f2937;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .tool-result {
+            margin-top: 1rem;
+            padding: 1.5rem;
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            border-radius: 0.5rem;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem;
+            background: white;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .guide-link {
+            display: block;
+            padding: 1rem;
+            background: white;
+            border-radius: 0.5rem;
+            margin-bottom: 0.75rem;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.2s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .guide-link:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        footer {
+            background: #111827;
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            margin-top: 4rem;
+        }
+
+        .loading {
+            text-align: center;
+            color: #6b7280;
+            padding: 1rem;
+        }
+
+        .error {
+            background: #fee;
+            border-left-color: #ef4444;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div class="logo">🧳 My Travel Companion</div>
+            <div class="current-location" id="currentLocation">📍 Set your destination</div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>Your Personal Travel Dashboard</h1>
+        <p>All essential travel information in one place</p>
+        
+        <div class="search-container">
+            <input type="text" class="search-input" id="cityInput" placeholder="Enter city (e.g., Paris, Tokyo, Dubai)">
+            <button class="btn btn-primary" id="searchBtn" onclick="searchCity()">Search</button>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="tools-grid">
+            <div class="tool-card">
+                <h3>🌤️ Weather</h3>
+                <div class="tool-result" id="weatherResult">
+                    <p class="loading">Search for a city</p>
+                </div>
+            </div>
+
+            <div class="tool-card">
+                <h3>💱 Currency</h3>
+                <input type="number" class="form-input" id="amount" value="100">
+                <select class="form-select" id="from">
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="GBP">GBP</option>
+                </select>
+                <select class="form-select" id="to">
+                    <option value="EUR">EUR</option>
+                    <option value="USD">USD</option>
+                    <option value="GBP">GBP</option>
+                </select>
+                <button class="btn btn-primary" style="width:100%" onclick="convert()">Convert</button>
+                <div class="tool-result" id="currencyResult" style="display:none"></div>
+            </div>
+
+            <div class="tool-card">
+                <h3>📚 Travel Guides</h3>
+                <div class="tool-result" id="guidesResult">
+                    <p class="loading">Search for a city</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>🌍 Your Personal Solo Travel Companion</p>
+    </footer>
+
+    <script>
+        let coords = {lat: 0, lon: 0};
+        let city = '';
+
+        async function searchCity() {
+            city = document.getElementById('cityInput').value.trim();
+            if (!city) {
+                alert('Please enter a city');
+                return;
+            }
+
+            document.getElementById('currentLocation').textContent = `📍 ${city}`;
+            document.getElementById('searchBtn').disabled = true;
+            document.getElementById('searchBtn').textContent = 'Loading...';
+
+            try {
+                // Get coordinates
+                const geoRes = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(city)}&format=json&limit=1`);
+                const geoData = await geoRes.json();
+                
+                if (!geoData || geoData.length === 0) {
+                    alert('City not found');
+                    return;
+                }
+
+                coords.lat = parseFloat(geoData[0].lat);
+                coords.lon = parseFloat(geoData[0].lon);
+
+                // Get weather
+                const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,weather_code&timezone=auto`);
+                const weather = await weatherRes.json();
+                
+                document.getElementById('weatherResult').innerHTML = `
+                    <div style="text-align:center">
+                        <div style="font-size:3rem">☀️</div>
+                        <div style="font-size:2rem; font-weight:bold">${Math.round(weather.current.temperature_2m)}°C</div>
+                        <div>${city}</div>
+                    </div>
+                `;
+
+                // Get country for guides
+                const revRes = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${coords.lat}&lon=${coords.lon}&format=json`);
+                const revData = await revRes.json();
+                const country = revData.address.country;
+
+                const guides = [
+                    {name: '🌍 Lonely Planet', url: `https://www.lonelyplanet.com/${country.toLowerCase().replace(/ /g,'-')}`},
+                    {name: '📖 WikiTravel', url: `https://wikitravel.org/en/${country.replace(/ /g,'_')}`},
+                    {name: '⭐ TripAdvisor', url: `https://www.tripadvisor.com`},
+                    {name: '🗺️ Google Maps', url: `https://www.google.com/maps/place/${city.replace(/ /g,'+')}`},
+                ];
+
+                let html = '';
+                guides.forEach(g => {
+                    html += `<a href="${g.url}" target="_blank" class="guide-link">${g.name}</a>`;
+                });
+                document.getElementById('guidesResult').innerHTML = html;
+
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                document.getElementById('searchBtn').disabled = false;
+                document.getElementById('searchBtn').textContent = 'Search';
+            }
+        }
+
+        async function convert() {
+            const amount = document.getElementById('amount').value;
+            const from = document.getElementById('from').value;
+            const to = document.getElementById('to').value;
+
+            try {
+                const res = await fetch(`https://api.exchangerate-api.com/v4/latest/${from}`);
+                const data = await res.json();
+                const rate = data.rates[to];
+                const result = (amount * rate).toFixed(2);
+
+                document.getElementById('currencyResult').innerHTML = `
+                    <div style="text-align:center; font-size:1.5rem; font-weight:bold">
+                        ${result} ${to}
+                    </div>
+                `;
+                document.getElementById('currencyResult').style.display = 'block';
+            } catch (error) {
+                alert('Currency conversion failed');
+            }
+        }
+
+        document.getElementById('cityInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') searchCity();
+        });
+    </script>
+</body>
+</html>
